@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - بنك الابتكار المصري</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Dexie.js for database -->
+    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
+</head>
+<body>
+
+    <!-- Theme Switcher -->
+    <div class="theme-switcher">
+        <button class="theme-btn btn-light" data-theme="light" title="الثيم الفاتح"></button>
+        <button class="theme-btn btn-dark" data-theme="dark" title="الثيم المظلم"></button>
+        <button class="theme-btn btn-blue" data-theme="blue-innovation" title="ثيم الابتكار الأزرق"></button>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo-container">
+                <img src="logo1.png" alt="EIB Logo" class="eib-logo" style="height: 100px;">
+            </div>
+            
+            <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.5px;">مرحباً بك مجدداً</h1>
+            <p class="subtitle" style="font-size: 1rem; opacity: 0.8;">المنصة الوطنية الموحدة لدعم الابتكار والمبتكرين في مصر</p>
+
+            <form id="loginForm" style="margin-top: 2rem;">
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope" style="margin-left: 8px; color: var(--primary);"></i> البريد الإلكتروني</label>
+                    <input type="email" id="email" placeholder="example@eib.gov.eg" required 
+                           style="padding: 1rem 1.2rem; font-size: 1rem;">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock" style="margin-left: 8px; color: var(--primary);"></i> كلمة المرور</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" placeholder="••••••••" required 
+                               style="padding: 1rem 1.2rem; font-size: 1rem; width: 100%;">
+                        <i class="fas fa-eye" id="togglePassword" 
+                           style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary);"></i>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox" id="rememberMe" style="width: 18px; height: 18px; margin-left: 8px;">
+                        تذكرني
+                    </label>
+                    <a href="forgot-password.html" style="color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 500;">نسيت كلمة المرور؟</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);">
+                    <i class="fas fa-sign-in-alt" style="margin-left: 10px;"></i> دخول للمنصة
+                </button>
+            </form>
+
+            <div class="auth-links" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                <span>ليس لديك حساب؟ </span>
+                <a href="register.html" style="font-weight: 700; color: var(--primary);">سجل حسابك الآن</a>
+            </div>
+        </div>
+
+        <div class="auth-footer">
+            <p>© 2026 جميع الحقوق محفوظة لجمهورية مصر العربية - بنك الابتكار المصري</p>
+        </div>
+    </div>
+
+    <script src="db.js"></script>
+    <script src="core.js"></script>
+    <script> 
+     // Password Toggle 
+     const togglePassword = document.getElementById('togglePassword'); 
+     const passwordInput = document.getElementById('password'); 
+ 
+     togglePassword.addEventListener('click', () => { 
+         const type = 
+             passwordInput.type === 'password' 
+                 ? 'text' 
+                 : 'password'; 
+ 
+         passwordInput.type = type; 
+ 
+         togglePassword.classList.toggle('fa-eye'); 
+         togglePassword.classList.toggle('fa-eye-slash'); 
+     }); 
+ 
+     // Load Remembered Email 
+     window.addEventListener('DOMContentLoaded', () => { 
+ 
+         const rememberedEmail = 
+             localStorage.getItem('eib_remembered_email'); 
+ 
+         if (rememberedEmail) { 
+ 
+             document.getElementById('email').value = 
+                 rememberedEmail; 
+ 
+             document.getElementById('rememberMe').checked = 
+                 true; 
+         } 
+ 
+     }); 
+ 
+     // Login 
+     document 
+         .getElementById('loginForm') 
+         .addEventListener('submit', async (e) => { 
+ 
+             e.preventDefault(); 
+ 
+             const emailInput = 
+                 document 
+                     .getElementById('email') 
+                     .value 
+                     .trim() 
+                     .toLowerCase(); 
+ 
+             const passwordInputVal = 
+                 document 
+                     .getElementById('password') 
+                     .value 
+                     .trim(); 
+ 
+             const rememberMe = 
+                 document.getElementById('rememberMe') 
+                     .checked; 
+ 
+             const submitBtn = 
+                 e.target.querySelector( 
+                     'button[type="submit"]' 
+                 ); 
+ 
+             const originalText = 
+                 submitBtn.innerHTML; 
+ 
+             try { 
+ 
+                 submitBtn.disabled = true; 
+ 
+                 submitBtn.innerHTML = 
+                     '<i class="fas fa-spinner fa-spin"></i> جاري تسجيل الدخول...'; 
+ 
+                 // Ensure System & DB are ready
+                 if (typeof EIB !== 'undefined' && !EIB.isReady) { 
+                     await EIB.init(); 
+                 } 
+                 
+                 if (!db.isOpen()) {
+                     await db.open();
+                 }
+ 
+                 // Find User - Using standard equals for better compatibility
+                 const user = await db.users 
+                         .where('email') 
+                         .equals(emailInput) 
+                         .first(); 
+ 
+                 if (!user) { 
+                     throw new Error('المستخدم غير موجود');
+                 } 
+ 
+                 // Check Password 
+                 if (user.password !== passwordInputVal) { 
+                     throw new Error('كلمة المرور غير صحيحة');
+                 } 
+ 
+                 // Check Account Status 
+                 if (user.status && user.status !== 'active') { 
+                     EIB.showToast('warning', 'الحساب غير مفعل أو قيد المراجعة');
+                     submitBtn.disabled = false;
+                     submitBtn.innerHTML = originalText;
+                     return;
+                 } 
+ 
+                 // Remember Email 
+                 try {
+                    if (rememberMe) { 
+                        localStorage.setItem('eib_remembered_email', emailInput); 
+                    } else { 
+                        localStorage.removeItem('eib_remembered_email'); 
+                    } 
+                 } catch(e) {}
+ 
+                 // Save Session using optimized logic (handles quota internally)
+                 EIB.currentUser = user; 
+ 
+                 // Redirect By Role 
+                 let redirectPage = 'innovator-dashboard.html'; 
+                 switch (user.role) { 
+                     case 'admin': redirectPage = 'admin-dashboard.html'; break; 
+                     case 'sponsor': redirectPage = 'sponsor-dashboard.html'; break; 
+                     case 'innovator': redirectPage = 'innovator-dashboard.html'; break; 
+                 } 
+ 
+                 EIB.showToast('success', 'تم تسجيل الدخول بنجاح'); 
+ 
+                 setTimeout(() => { 
+                     window.location.replace(redirectPage); 
+                 }, 500); 
+ 
+             } catch (error) { 
+                 console.error('Login Error:', error); 
+                 submitBtn.disabled = false; 
+                 submitBtn.innerHTML = originalText; 
+                 EIB.showToast('error', error.message || 'حدث خطأ أثناء تسجيل الدخول'); 
+             } 
+         }); 
+ </script>
+</body>
+</html>
